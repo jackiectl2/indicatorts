@@ -586,7 +586,8 @@ Following the lower band: Super Trend = FinalLower while Close >= FinalLower, el
 
 The average true range is smoothed with the Hull Moving Average, as in the
 Go version of this library, and starts at the first full window. The
-first value follows the lower band.
+first value follows the lower band. A missing close or unavailable ATR
+leaves the result NaN. The next valid bar starts again on the lower band.
 
 Warm-up: the first `period + round(sqrt(period)) - 1` values are NaN.
 
@@ -610,7 +611,7 @@ const defaultConfig = { period: 14, multiplier: 2.5 };
 const result = superTrend(highs, lows, closings, defaultConfig);
 ```
 
-[Source](https://github.com/cinar/indicatorts/tree/main/src/indicator/volatility/superTrend.ts#L62)
+[Source](https://github.com/cinar/indicatorts/tree/main/src/indicator/volatility/superTrend.ts#L63)
 
 ### ui
 

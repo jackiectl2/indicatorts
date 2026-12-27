@@ -42,7 +42,8 @@ export const SuperTrendDefaultConfig: Required<SuperTrendConfig> = {
  *
  * The average true range is smoothed with the Hull Moving Average, as in the
  * Go version of this library, and starts at the first full window. The
- * first value follows the lower band.
+ * first value follows the lower band. A missing close or unavailable ATR
+ * leaves the result NaN. The next valid bar starts again on the lower band.
  *
  * Warm-up: the first `period + round(sqrt(period)) - 1` values are NaN.
  *
@@ -70,23 +71,25 @@ export function superTrend(
   const { period, multiplier } = { ...SuperTrendDefaultConfig, ...config };
   const atr = hma(trueRanges(highs, lows, closings), { period });
   const result = new Array<number>(closings.length).fill(NaN);
-  const start = atr.findIndex((value) => Number.isFinite(value));
-
-  if (start === -1) {
-    return result;
-  }
-
+  let restart = true;
   let finalUpper = NaN;
   let finalLower = NaN;
   let followingUpper = false;
 
-  for (let i = start; i < closings.length; i++) {
+  for (let i = 0; i < closings.length; i++) {
+    const closing = closings[i];
+    if (!Number.isFinite(atr[i]) || !Number.isFinite(closing)) {
+      restart = true;
+      continue;
+    }
+
     const median = (highs[i] + lows[i]) / 2;
     const basicUpper = median + multiplier * atr[i];
     const basicLower = median - multiplier * atr[i];
-    const closing = closings[i];
 
-    if (i === start) {
+    if (restart) {
+      restart = false;
+      followingUpper = false;
       finalUpper = basicUpper;
       finalLower = basicLower;
       result[i] = finalLower;
